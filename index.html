@@ -113,6 +113,13 @@ footer{padding:26px 16px}
 .lang-toggle{display:inline-flex;margin-left:18px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
 .lang-toggle button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12.5px;padding:6px 13px;cursor:pointer}
 .lang-toggle button.on{background:linear-gradient(90deg,#7b2cbf,#e75480);color:#fff}
+.float-track{display:contents}
+@media(max-width:640px){
+.float-row{overflow:hidden;justify-content:flex-start;padding:16px 0 20px}
+.float-track{display:flex;gap:10px;align-items:center;width:max-content;animation:coverScroll 18s linear infinite;will-change:transform}
+.float-row:active .float-track{animation-play-state:paused}
+@keyframes coverScroll{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+}
 </style></head><body>
 <header><div class="logo">SAM <span>STUDIO</span></div>
 <nav><a href="#books">책 리스트</a><span class="lang-toggle"><button id="langKor" type="button">Kor</button><button id="langEng" type="button" class="on">ENG</button></span></nav></header>
@@ -289,5 +296,18 @@ function applyLang(lang){
 document.getElementById('langKor').onclick=()=>applyLang('ko');
 document.getElementById('langEng').onclick=()=>applyLang('en');
 applyLang('en');
+</script>
+
+<script>
+// mobile cover marquee: duplicate covers and loop
+(function(){
+  var row=document.querySelector('.float-row');
+  if(!row||row.querySelector('.float-track'))return;
+  var track=document.createElement('div');track.className='float-track';
+  var imgs=[].slice.call(row.querySelectorAll('.float-cover'));
+  imgs.forEach(function(img){track.appendChild(img);});
+  imgs.forEach(function(img){var c=img.cloneNode(true);c.removeAttribute('data-hero');c.setAttribute('aria-hidden','true');track.appendChild(c);});
+  row.appendChild(track);
+})();
 </script>
 </body></html>
