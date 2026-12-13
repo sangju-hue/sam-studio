@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sam Studio 출판물</title>
 <style>
@@ -110,9 +110,12 @@ iframe{height:70vh}
 .h-date{flex-basis:74px;font-size:13px}
 footer{padding:26px 16px}
 }
+.lang-toggle{display:inline-flex;margin-left:18px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;vertical-align:middle}
+.lang-toggle button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12.5px;padding:6px 13px;cursor:pointer}
+.lang-toggle button.on{background:linear-gradient(90deg,#7b2cbf,#e75480);color:#fff}
 </style></head><body>
 <header><div class="logo">SAM <span>STUDIO</span></div>
-<nav><a href="#books">책 리스트</a></nav></header>
+<nav><a href="#books">책 리스트</a><span class="lang-toggle"><button id="langKor" type="button">Kor</button><button id="langEng" type="button" class="on">ENG</button></span></nav></header>
 <section class="hero">
 <h1>Sam Studio 출판물</h1>
 <p>컬러링북 · 여행 가이드 · K-뷰티 — 만들고, 출간하고, 기록한다</p>
@@ -267,4 +270,24 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 // scroll reveal
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-</script></body></html>
+</script>
+<script>
+const I18N={"책 리스트": "Books", "Sam Studio 출판물": "Sam Studio Books", "컬러링북 · 여행 가이드 · K-뷰티 — 만들고, 출간하고, 기록한다": "Coloring books · Korea travel · K-beauty — made, published, recorded", "출간 목록": "Titles", "심사 중": "In review", "📚 책 리스트": "📚 Books", "표지에 마우스를 올리면 3D로 움직여. 구매는 스토어 버튼으로.": "Hover a cover to see it move in 3D. Tap a store button to buy.", "전체 5": "All 5", "◐ 심사 중 1": "◐ In review 1", "아늑한 카페·서점과 동물 테마의 굵은 선(Bold & Easy) 단면 컬러링 도안 40장": "40 bold & easy single-sided coloring pages of cozy cafés, bookshops and animals", "바닷속 산호초·바다거북·문어 등 해양 생물 굵은 선 단면 컬러링 도안 40장": "40 bold & easy single-sided coloring pages of coral reefs, sea turtles, octopuses and more", "2027 한국 여행 생존 가이드(공항철도·교통카드·식당·서울 50곳 보너스·택시카드)": "Your 2027 Korea travel survival guide — airport rail, transit cards, dining, 50 bonus Seoul spots and taxi cards", "올리브영 매장·동선, 세금환급 규정, 한국 약국 7종 연고·성분·가격·임부주의, 카운터 카드 3장": "Olive Young store routes, tax-refund rules, 7 Korean pharmacy ointments with ingredients, prices and pregnancy cautions, plus 3 counter cards", "검로드 27쪽 원고를 Kindle 화면용 레코드블록·나눔폰트·300dpi 도식으로 변환한 전자책": "The 27-page Gumroad edition, reformatted for Kindle with record blocks, Nanum fonts and 300dpi diagrams", "포맷": "Format", "가격": "Price", "페이퍼백 (8.5×8.5, 84쪽)": "Paperback (8.5×8.5, 84 pages)", "Kindle 전자책 (본책 53쪽+부록 8쪽)": "Kindle ebook (53 pages + 8-page bonus)", "A4 PDF (27쪽)": "A4 PDF (27 pages)", "Kindle 전자책 (EPUB3)": "Kindle ebook (EPUB3)", "스토어 열기 ↗": "View in store ↗", "스토어 링크 대기": "Store link coming soon", "◐ In review (2026-12-13 제출)": "◐ In review (submitted 2026-12-13)"};
+const I18N_REV={};Object.entries(I18N).forEach(([k,v])=>I18N_REV[v]=k);
+let LANG='en';
+function applyLang(lang){
+  LANG=lang;document.documentElement.lang=lang;
+  const map=lang==='en'?I18N:I18N_REV;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{const t=n.textContent.trim();if(map[t])n.textContent=n.textContent.replace(t,map[t]);});
+  document.title=lang==='en'?'Sam Studio Books':'Sam Studio 출판물';
+  document.getElementById('langKor').classList.toggle('on',lang==='ko');
+  document.getElementById('langEng').classList.toggle('on',lang==='en');
+  try{localStorage.setItem('sam-lang',lang);}catch(e){}
+}
+document.getElementById('langKor').onclick=()=>applyLang('ko');
+document.getElementById('langEng').onclick=()=>applyLang('en');
+applyLang('en');
+</script>
+</body></html>
